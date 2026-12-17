@@ -209,14 +209,14 @@ export default function App() {
                 <span className="block text-sm sm:text-base font-extrabold tracking-tight text-zinc-950 leading-none truncate">
                   {settings.brandName}
                 </span>
-                <span className="block text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.18em] text-amber-600 mt-0.5 truncate">
+                <span className="block text-[10px] font-semibold tracking-wide text-amber-600 mt-0.5 truncate">
                   {settings.tagline}
                 </span>
               </div>
             </a>
           </div>
 
-          <nav className="hidden md:flex items-center gap-6 text-xs font-bold uppercase tracking-widest text-zinc-600">
+          <nav className="hidden md:flex items-center gap-6 text-[13px] font-semibold text-zinc-600">
             <a href="#products" className="hover:text-amber-600 transition">
               Products
             </a>
@@ -350,12 +350,12 @@ export default function App() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-6 space-y-5 sm:space-y-7 relative z-10">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] sm:text-xs font-extrabold tracking-[0.14em] uppercase">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
                 <Sparkles className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                 {settings.heroBadge}
               </div>
 
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-zinc-950 leading-[1.08]">
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-zinc-950 leading-[1.12]">
                 {lang === 'hi' ? (
                   <>
                     अपनी ऊर्जा को दें <span className="gold-gradient-text">नई ताकत</span>

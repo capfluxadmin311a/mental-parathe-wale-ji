@@ -38,10 +38,10 @@ export default function ComparisonAndFaq() {
         {/* COMPARISON TABLE */}
         <div>
           <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
-            <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] sm:text-xs font-extrabold tracking-widest uppercase mb-3">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold mb-3">
               <ShieldCheck className="w-3.5 h-3.5" /> Unmatched Standard
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-zinc-950">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-zinc-950">
               Why <span className="gold-gradient-text">Mental Parathe Wale Ji</span> Wins
             </h2>
           </div>
@@ -82,10 +82,10 @@ export default function ComparisonAndFaq() {
         {/* INTERACTIVE FAQ ACCORDION */}
         <div className="max-w-3xl mx-auto">
           <div className="text-center mb-8">
-            <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] sm:text-xs font-extrabold tracking-widest uppercase mb-3">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold mb-3">
               <HelpCircle className="w-3.5 h-3.5 text-amber-600" /> Quick Answers
             </span>
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-zinc-950">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-zinc-950">
               Frequently Asked Questions
             </h2>
           </div>

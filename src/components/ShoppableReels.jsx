@@ -50,10 +50,10 @@ export default function ShoppableReels({ products, onShopProduct }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
           <div>
-            <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] sm:text-xs font-extrabold tracking-widest uppercase mb-3">
-              <Flame className="w-3.5 h-3.5 text-amber-600" /> Watch & Shop Reels
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold mb-3">
+              <Flame className="w-3.5 h-3.5 text-amber-600" /> Watch &amp; Shop Reels
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-zinc-950">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-zinc-950">
               See It <span className="gold-gradient-text">In Action</span>
             </h2>
           </div>

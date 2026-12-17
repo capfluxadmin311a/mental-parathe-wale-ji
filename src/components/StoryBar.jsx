@@ -46,8 +46,8 @@ export default function StoryBar({ stories, products, onShopProduct }) {
         <div className="flex items-center justify-between mb-4 sm:mb-5">
           <div className="flex items-center gap-2">
             <span className="inline-flex h-2.5 w-2.5 rounded-full bg-amber-500 animate-pulse" />
-            <h2 className="text-xs sm:text-sm font-extrabold uppercase tracking-[0.16em] text-zinc-800">
-              Live Brand Stories & Drops
+            <h2 className="text-xs sm:text-sm font-bold tracking-wide text-zinc-800">
+              Live Brand Stories &amp; Drops
             </h2>
           </div>
           <span className="text-[11px] sm:text-xs text-zinc-500">Tap to view</span>

@@ -28,10 +28,10 @@ export default function BundleBuilder({ products, bundleDiscountPercent = 18, on
         <div className="bg-white rounded-3xl sm:rounded-[2rem] p-5 sm:p-10 lg:p-12 border border-amber-200 shadow-xl shadow-amber-900/5 relative overflow-hidden">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8 sm:mb-10">
             <div>
-              <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] sm:text-xs font-extrabold tracking-widest uppercase mb-3">
-                <Layers className="w-3.5 h-3.5" /> Combo & Save {bundleDiscountPercent}%
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold mb-3">
+                <Layers className="w-3.5 h-3.5" /> Combo &amp; Save {bundleDiscountPercent}%
               </span>
-              <h2 className="text-2xl sm:text-4xl font-extrabold text-zinc-950">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-zinc-950">
                 Build Your <span className="gold-gradient-text">Ultimate Power Stack</span>
               </h2>
               <p className="text-zinc-600 text-sm sm:text-base mt-2 max-w-xl">

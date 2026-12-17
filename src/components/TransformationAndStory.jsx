@@ -98,10 +98,10 @@ export default function TransformationAndStory() {
         <div>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
             <div>
-              <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] sm:text-xs font-extrabold tracking-widest uppercase mb-3">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold mb-3">
                 <Calendar className="w-3.5 h-3.5 text-amber-600" /> What To Expect
               </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-zinc-950">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-zinc-950">
                 Your <span className="gold-gradient-text">30-Day Vitality Journey</span>
               </h2>
             </div>
@@ -155,10 +155,10 @@ export default function TransformationAndStory() {
         {/* FOUNDER'S STORY & LAB PURITY VERIFIER BANNER */}
         <div className="bg-white rounded-3xl p-6 sm:p-10 border border-zinc-200 shadow-lg grid lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-4">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-extrabold uppercase tracking-widest">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
               <Award className="w-3.5 h-3.5" /> The Founder’s Promise
             </span>
-            <h3 className="text-2xl sm:text-4xl font-extrabold text-zinc-950 leading-tight">
+            <h3 className="text-2xl sm:text-3xl font-extrabold text-zinc-950 leading-tight">
               Built on Honest Indian Heritage. <span className="gold-gradient-text">Backed by Lab Proof.</span>
             </h3>
             <p className="text-sm text-zinc-600 leading-relaxed">

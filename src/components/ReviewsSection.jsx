@@ -69,10 +69,10 @@ export default function ReviewsSection({ reviews, products, onReviewAdded, notif
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-12 gap-8 sm:gap-10 mb-10 sm:mb-12 items-center">
           <div className="lg:col-span-7">
-            <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] sm:text-xs font-extrabold tracking-widest uppercase mb-3">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold mb-3">
               <MessageSquareHeart className="w-3.5 h-3.5 text-amber-600" /> Real Voices • Real Results
             </span>
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-zinc-950">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-zinc-950">
               Loved by <span className="gold-gradient-text">Hustlers Nationwide</span>
             </h2>
             <p className="text-zinc-600 mt-2.5 text-sm sm:text-base max-w-xl">

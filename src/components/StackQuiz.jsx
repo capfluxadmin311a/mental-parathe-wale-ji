@@ -104,10 +104,10 @@ export default function StackQuiz({ products, bundleDiscountPercent = 18, onAddB
     <section id="quiz" className="py-14 sm:py-20 bg-white">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-8 sm:mb-10">
-          <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] sm:text-xs font-extrabold tracking-widest uppercase mb-3">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold mb-3">
             <Sparkles className="w-3.5 h-3.5 text-amber-600" /> 30-Second Personalizer
           </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-zinc-950">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-zinc-950">
             Find Your <span className="gold-gradient-text">Perfect Wellness Stack</span>
           </h2>
         </div>

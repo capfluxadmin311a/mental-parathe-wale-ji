@@ -113,10 +113,10 @@ export default function ProductShowcase({
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-10 sm:mb-14">
           <div>
-            <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] sm:text-xs font-extrabold tracking-widest uppercase mb-3">
-              <Sparkles className="w-3.5 h-3.5 text-amber-600" /> Interactive 3D Product Stage
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold mb-3">
+              <Sparkles className="w-3.5 h-3.5 text-amber-600" /> Interactive 360° Product Stage
             </span>
-            <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-zinc-950">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-zinc-950">
               Crafted to <span className="gold-gradient-text">Outperform.</span>
             </h2>
           </div>
@@ -263,10 +263,10 @@ export default function ProductShowcase({
               {/* Right: Clinical Breakdown */}
               <div className="lg:col-span-7 space-y-5 sm:space-y-6">
                 <div>
-                  <p className="text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.18em] text-amber-600 mb-1.5">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-amber-600 mb-1.5">
                     {spotlight.category} • {spotlight.servings}
                   </p>
-                  <h3 className="text-2xl sm:text-4xl font-extrabold text-zinc-950 mb-2.5">
+                  <h3 className="text-2xl sm:text-3xl font-extrabold text-zinc-950 mb-2">
                     {spotlight.name}
                   </h3>
                   <p className="text-zinc-600 text-sm sm:text-base leading-relaxed">
