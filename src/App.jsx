@@ -15,13 +15,16 @@ import {
   Mail,
   Menu,
   X,
+  Heart,
+  Languages,
 } from 'lucide-react';
-import { api } from './lib/api';
+import { api, formatINR } from './lib/api';
 import { FlashSaleStrip } from './components/MarqueeRibbon';
 import { Reveal, AnimatedNumber } from './components/Reveal';
 import StoryBar from './components/StoryBar';
 import ProductShowcase from './components/ProductShowcase';
 import InteractiveEnergySlider from './components/InteractiveEnergySlider';
+import TransformationAndStory from './components/TransformationAndStory';
 import StackQuiz from './components/StackQuiz';
 import ShoppableReels from './components/ShoppableReels';
 import BundleBuilder from './components/BundleBuilder';
@@ -30,6 +33,8 @@ import ReviewsSection from './components/ReviewsSection';
 import CartDrawer from './components/CartDrawer';
 import OrderTrackerModal from './components/OrderTrackerModal';
 import MobileBottomNav from './components/MobileBottomNav';
+import LiveProofAndSpin from './components/LiveProofAndSpin';
+import { CompareModal, WishlistDrawer } from './components/CompareAndWishlist';
 import AdminDashboard from './components/AdminDashboard';
 
 export default function App() {
@@ -39,8 +44,35 @@ export default function App() {
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [trackerOpen, setTrackerOpen] = useState(false);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [wishlistOpen, setWishlistOpen] = useState(false);
+  const [wishlistIds, setWishlistIds] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('mpwj_wishlist') || '[]');
+    } catch {
+      return [];
+    }
+  });
+  const [lang, setLang] = useState('en'); // 'en' | 'hi'
+  const [showQuickBuy, setShowQuickBuy] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toast, setToast] = useState(null);
+
+  useEffect(() => {
+    const onScroll = () => setShowQuickBuy(window.scrollY > 560);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const toggleWishlist = (productId) => {
+    setWishlistIds((prev) => {
+      const exists = prev.includes(productId);
+      const next = exists ? prev.filter((id) => id !== productId) : [...prev, productId];
+      localStorage.setItem('mpwj_wishlist', JSON.stringify(next));
+      notify(exists ? 'Removed from Wishlist' : 'Saved to Wishlist!');
+      return next;
+    });
+  };
 
   const notify = useCallback((message, type = 'success') => {
     setToast({ message, type });
@@ -205,10 +237,36 @@ export default function App() {
             </button>
           </nav>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button
+              onClick={() => setLang((l) => (l === 'en' ? 'hi' : 'en'))}
+              title="Switch English / Hindi"
+              className="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 text-[11px] font-extrabold text-zinc-800 transition"
+            >
+              <Languages className="w-3.5 h-3.5 text-amber-600" />
+              <span>{lang === 'en' ? 'हिंदी' : 'EN'}</span>
+            </button>
+
+            <button
+              onClick={() => setWishlistOpen(true)}
+              title="Saved Wishlist"
+              className="relative p-2 sm:p-2.5 rounded-xl bg-zinc-100 hover:bg-rose-50 border border-zinc-200 text-zinc-800 transition"
+            >
+              <Heart
+                className={`w-4 h-4 ${
+                  wishlistIds.length > 0 ? 'fill-rose-500 text-rose-500' : ''
+                }`}
+              />
+              {wishlistIds.length > 0 && (
+                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center">
+                  {wishlistIds.length}
+                </span>
+              )}
+            </button>
+
             <button
               onClick={() => setView('admin')}
-              className="inline-flex items-center gap-1.5 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 text-xs font-bold text-zinc-800 transition"
+              className="inline-flex items-center gap-1.5 px-2.5 py-2 sm:px-3.5 sm:py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 text-xs font-bold text-zinc-800 transition"
               title="Open Full Business Control Dashboard"
             >
               <LayoutDashboard className="w-4 h-4 text-amber-600" />
@@ -298,14 +356,24 @@ export default function App() {
               </div>
 
               <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-zinc-950 leading-[1.08]">
-                {settings.heroTitle.split(' ').slice(0, -2).join(' ')}{' '}
-                <span className="gold-gradient-text">
-                  {settings.heroTitle.split(' ').slice(-2).join(' ')}
-                </span>
+                {lang === 'hi' ? (
+                  <>
+                    अपनी ऊर्जा को दें <span className="gold-gradient-text">नई ताकत</span>
+                  </>
+                ) : (
+                  <>
+                    {settings.heroTitle.split(' ').slice(0, -2).join(' ')}{' '}
+                    <span className="gold-gradient-text">
+                      {settings.heroTitle.split(' ').slice(-2).join(' ')}
+                    </span>
+                  </>
+                )}
               </h1>
 
               <p className="text-zinc-600 text-sm sm:text-base lg:text-lg leading-relaxed max-w-xl">
-                {settings.heroSubtitle}
+                {lang === 'hi'
+                  ? 'मेंटल पराठे वाले जी द्वारा निर्मित 100% लैब-टेस्टेड आयुर्वेदिक और क्लिनिकल न्यूट्रिशन — बिना किसी शुगर या मिलावट के, रोज़ाना दमदार स्टैमिना और इम्युनिटी के लिए।'
+                  : settings.heroSubtitle}
               </p>
 
               <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
@@ -313,14 +381,15 @@ export default function App() {
                   href="#products"
                   className="inline-flex items-center justify-center gap-2 px-6 py-3.5 sm:py-4 rounded-2xl bg-zinc-950 hover:bg-zinc-800 text-white font-extrabold text-sm transition shadow-xl shadow-zinc-900/15 active:scale-95"
                 >
-                  Explore Flagship Trio <ArrowRight className="w-4 h-4 text-amber-400" />
+                  {lang === 'hi' ? 'प्रोडक्ट्स देखें' : 'Explore Flagship Trio'}{' '}
+                  <ArrowRight className="w-4 h-4 text-amber-400" />
                 </a>
                 <a
                   href="#quiz"
                   className="inline-flex items-center justify-center gap-2 px-6 py-3.5 sm:py-4 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold text-sm transition active:scale-95"
                 >
                   <Zap className="w-4 h-4 text-amber-600" />
-                  Take 30s Stack Quiz
+                  {lang === 'hi' ? '30 सेकंड स्टैक क्विज़' : 'Take 30s Stack Quiz'}
                 </a>
               </div>
 
@@ -414,18 +483,26 @@ export default function App() {
         </div>
       </section>
 
-      {/* FLAGSHIP 3D PRODUCT SHOWCASE WITH HOTSPOTS & SEARCH */}
+      {/* FLAGSHIP 3D PRODUCT SHOWCASE WITH HOTSPOTS, PIN CHECK, SUBSCRIBE & SAVE */}
       <Reveal>
         <ProductShowcase
           products={store.products}
           onAddToCart={addToCart}
           onBuyNow={buyNow}
+          wishlistIds={wishlistIds}
+          onToggleWishlist={toggleWishlist}
+          onOpenCompare={() => setCompareOpen(true)}
         />
       </Reveal>
 
       {/* 24-HOUR ENERGY CURVE SLIDER & ROUTINE GUIDE */}
       <Reveal>
         <InteractiveEnergySlider />
+      </Reveal>
+
+      {/* 30-DAY TRANSFORMATION TIMELINE, FOUNDER STORY & BATCH LAB VERIFIER */}
+      <Reveal>
+        <TransformationAndStory />
       </Reveal>
 
       {/* 30-SECOND PERSONALIZED STACK QUIZ */}
@@ -527,6 +604,34 @@ export default function App() {
         </div>
       </footer>
 
+      {/* STICKY FLOATING QUICK-BUY BAR ON DESKTOP SCROLL */}
+      {showQuickBuy && store.products[0] && (
+        <div className="hidden lg:flex fixed bottom-5 left-1/2 -translate-x-1/2 z-40 bg-white/95 backdrop-blur-xl border border-zinc-200 rounded-full px-4 py-2 shadow-2xl items-center gap-4">
+          <img
+            src={store.products[0].image}
+            alt=""
+            className="w-9 h-9 rounded-full object-cover"
+          />
+          <div>
+            <p className="text-xs font-extrabold text-zinc-950 leading-none">
+              {store.products[0].name}
+            </p>
+            <p className="text-[11px] font-bold text-amber-700 mt-0.5">
+              {formatINR(store.products[0].price)} • Free Express Shipping
+            </p>
+          </div>
+          <button
+            onClick={() => buyNow(store.products[0], 1)}
+            className="px-4 py-2 rounded-full bg-zinc-950 hover:bg-zinc-800 text-amber-300 font-extrabold text-xs transition"
+          >
+            Quick Buy
+          </button>
+        </div>
+      )}
+
+      {/* LIVE SOCIAL PROOF, SPIN-TO-WIN WHEEL & EXIT-INTENT OFFER */}
+      <LiveProofAndSpin notify={notify} />
+
       {/* NATIVE MOBILE BOTTOM BAR & FLOATING WHATSAPP */}
       <MobileBottomNav
         cartCount={cartCount}
@@ -536,6 +641,21 @@ export default function App() {
       />
 
       {/* MODALS & DRAWERS */}
+      <CompareModal
+        open={compareOpen}
+        onClose={() => setCompareOpen(false)}
+        products={store.products}
+        onAddToCart={addToCart}
+      />
+
+      <WishlistDrawer
+        open={wishlistOpen}
+        onClose={() => setWishlistOpen(false)}
+        wishlistIds={wishlistIds}
+        products={store.products}
+        onToggleWishlist={toggleWishlist}
+        onAddToCart={addToCart}
+      />
       <CartDrawer
         open={cartOpen}
         onClose={() => setCartOpen(false)}

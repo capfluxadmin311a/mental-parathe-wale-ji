@@ -12,7 +12,11 @@ import {
   FlaskConical,
   ArrowUpRight,
   Search,
-  ZoomIn,
+  Heart,
+  MapPin,
+  RefreshCw,
+  Scale,
+  FileText,
 } from 'lucide-react';
 import { formatINR } from '../lib/api';
 import Interactive360Viewer from './Interactive360Viewer';
@@ -23,14 +27,43 @@ const HOTSPOT_COORDS = [
   { top: '68%', left: '34%' },
 ];
 
-export default function ProductShowcase({ products, onAddToCart, onBuyNow }) {
+export default function ProductShowcase({
+  products,
+  onAddToCart,
+  onBuyNow,
+  wishlistIds = [],
+  onToggleWishlist,
+  onOpenCompare,
+}) {
   const activeProducts = products.filter((p) => p.active !== false);
   const [spotlightId, setSpotlightId] = useState(activeProducts[0]?.id || '');
   const [activeHotspot, setActiveHotspot] = useState(0);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [modalQty, setModalQty] = useState(1);
+  const [showNutritionBack, setShowNutritionBack] = useState(false);
+  const [purchaseMode, setPurchaseMode] = useState('once'); // 'once' | 'sub'
+  const [pinCode, setPinCode] = useState('');
+  const [pinResult, setPinResult] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
+
+  const checkPinCode = (e) => {
+    e.preventDefault();
+    const cleaned = pinCode.replace(/\D/g, '');
+    if (cleaned.length !== 6) {
+      setPinResult({ ok: false, msg: 'Please enter a valid 6-digit Indian PIN code.' });
+      return;
+    }
+    const deliveryDate = new Date(Date.now() + 3 * 86400000).toLocaleDateString('en-IN', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+    });
+    setPinResult({
+      ok: true,
+      msg: `Express Delivery to ${cleaned} by ${deliveryDate} • FREE COD Available`,
+    });
+  };
 
   const spotlight =
     activeProducts.find((p) => p.id === spotlightId) || activeProducts[0];
@@ -51,6 +84,23 @@ export default function ProductShowcase({ products, onAddToCart, onBuyNow }) {
   const openModal = (product) => {
     setSelectedProduct(product);
     setModalQty(1);
+    setShowNutritionBack(false);
+  };
+
+  const effectivePrice = (basePrice) =>
+    purchaseMode === 'sub' ? Math.round(basePrice * 0.85) : basePrice;
+
+  const addWithPlan = (prod, qty, goCheckout = false) => {
+    const finalProd =
+      purchaseMode === 'sub'
+        ? {
+            ...prod,
+            name: `${prod.name} (Monthly Refill -15%)`,
+            price: effectivePrice(prod.price),
+          }
+        : prod;
+    if (goCheckout) onBuyNow(finalProd, qty);
+    else onAddToCart(finalProd, qty);
   };
 
   if (!activeProducts.length) return null;
@@ -270,28 +320,112 @@ export default function ProductShowcase({ products, onAddToCart, onBuyNow }) {
                   </div>
                 )}
 
+                {/* Subscribe & Save Toggle + PIN Delivery Check */}
+                <div className="grid sm:grid-cols-2 gap-3 pt-2">
+                  <div className="p-3 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-2">
+                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-zinc-500">
+                      Choose Purchase Plan
+                    </p>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setPurchaseMode('once')}
+                        className={`py-2 px-2 rounded-xl text-[11px] font-extrabold border transition ${
+                          purchaseMode === 'once'
+                            ? 'bg-zinc-950 text-white border-zinc-950'
+                            : 'bg-white text-zinc-700 border-zinc-200'
+                        }`}
+                      >
+                        One-Time ({formatINR(spotlight.price)})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPurchaseMode('sub')}
+                        className={`py-2 px-2 rounded-xl text-[11px] font-extrabold border transition flex items-center justify-center gap-1 ${
+                          purchaseMode === 'sub'
+                            ? 'bg-emerald-600 text-white border-emerald-600'
+                            : 'bg-white text-emerald-700 border-emerald-200'
+                        }`}
+                      >
+                        <RefreshCw className="w-3 h-3" /> Save 15%
+                      </button>
+                    </div>
+                  </div>
+
+                  <form
+                    onSubmit={checkPinCode}
+                    className="p-3 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-1.5"
+                  >
+                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-zinc-500 flex items-center gap-1">
+                      <MapPin className="w-3 h-3 text-amber-600" /> Check Delivery Date
+                    </p>
+                    <div className="flex gap-1.5">
+                      <input
+                        maxLength={6}
+                        value={pinCode}
+                        onChange={(e) => setPinCode(e.target.value)}
+                        placeholder="Enter 6-digit PIN"
+                        className="flex-1 min-w-0 rounded-lg bg-white border border-zinc-300 px-2.5 py-1.5 text-xs text-zinc-900 outline-none focus:border-amber-500"
+                      />
+                      <button
+                        type="submit"
+                        className="px-3 py-1.5 rounded-lg bg-zinc-950 text-amber-300 text-[11px] font-extrabold shrink-0"
+                      >
+                        Check
+                      </button>
+                    </div>
+                    {pinResult && (
+                      <p
+                        className={`text-[10px] font-bold ${
+                          pinResult.ok ? 'text-emerald-700' : 'text-red-600'
+                        }`}
+                      >
+                        {pinResult.msg}
+                      </p>
+                    )}
+                  </form>
+                </div>
+
                 {/* Price & Actions */}
                 <div className="pt-4 border-t border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <div className="flex items-baseline gap-2.5">
                       <span className="text-3xl sm:text-4xl font-extrabold text-zinc-950">
-                        {formatINR(spotlight.price)}
+                        {formatINR(effectivePrice(spotlight.price))}
                       </span>
-                      {spotlight.compareAtPrice > spotlight.price && (
+                      {spotlight.compareAtPrice > effectivePrice(spotlight.price) && (
                         <span className="text-base sm:text-lg text-zinc-400 line-through">
                           {formatINR(spotlight.compareAtPrice)}
                         </span>
                       )}
                     </div>
                     <p className="text-xs text-zinc-500 mt-0.5">
-                      Inclusive of all taxes • Ships within 24 hrs
+                      {purchaseMode === 'sub'
+                        ? 'Monthly Auto-Refill • Pause or cancel anytime'
+                        : 'Inclusive of all taxes • Ships within 24 hrs'}
                     </p>
                   </div>
 
                   <div className="grid grid-cols-2 sm:flex items-center gap-2.5 sm:gap-3">
+                    {onToggleWishlist && (
+                      <button
+                        type="button"
+                        onClick={() => onToggleWishlist(spotlight.id)}
+                        title="Save to Wishlist"
+                        className="hidden sm:inline-flex p-3.5 rounded-2xl bg-zinc-100 hover:bg-rose-50 border border-zinc-200 transition"
+                      >
+                        <Heart
+                          className={`w-4 h-4 ${
+                            wishlistIds.includes(spotlight.id)
+                              ? 'fill-rose-500 text-rose-500'
+                              : 'text-zinc-600'
+                          }`}
+                        />
+                      </button>
+                    )}
                     <button
                       disabled={spotlight.stock <= 0}
-                      onClick={() => onAddToCart(spotlight, 1)}
+                      onClick={() => addWithPlan(spotlight, 1, false)}
                       className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3.5 rounded-2xl bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 text-zinc-900 font-bold text-xs sm:text-sm transition active:scale-95 disabled:opacity-40"
                     >
                       <ShoppingBag className="w-4 h-4" />
@@ -299,7 +433,7 @@ export default function ProductShowcase({ products, onAddToCart, onBuyNow }) {
                     </button>
                     <button
                       disabled={spotlight.stock <= 0}
-                      onClick={() => onBuyNow(spotlight, 1)}
+                      onClick={() => addWithPlan(spotlight, 1, true)}
                       className="inline-flex items-center justify-center gap-2 px-5 sm:px-7 py-3.5 rounded-2xl bg-zinc-950 hover:bg-zinc-800 text-amber-300 font-extrabold text-xs sm:text-sm transition shadow-lg active:scale-95 disabled:opacity-40"
                     >
                       <Zap className="w-4 h-4 fill-amber-400 text-amber-400" />
@@ -329,14 +463,25 @@ export default function ProductShowcase({ products, onAddToCart, onBuyNow }) {
               </button>
             ))}
           </div>
-          <div className="relative w-full sm:w-64">
-            <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search products..."
-              className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs sm:text-sm text-zinc-900 outline-none focus:border-amber-500"
-            />
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            {onOpenCompare && (
+              <button
+                type="button"
+                onClick={onOpenCompare}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-extrabold transition shrink-0"
+              >
+                <Scale className="w-3.5 h-3.5 text-amber-600" /> Compare
+              </button>
+            )}
+            <div className="relative flex-1 sm:w-60">
+              <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search products..."
+                className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs sm:text-sm text-zinc-900 outline-none focus:border-amber-500"
+              />
+            </div>
           </div>
         </div>
 
@@ -378,16 +523,36 @@ export default function ProductShowcase({ products, onAddToCart, onBuyNow }) {
                       </span>
                     )}
                   </div>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      openModal(product);
-                    }}
-                    className="absolute bottom-3.5 right-3.5 p-2.5 rounded-xl bg-white/95 text-zinc-950 shadow-md group-hover:bg-amber-400 transition"
-                    title="Inspect details"
-                  >
-                    <ArrowUpRight className="w-4 h-4" />
-                  </button>
+                  <div className="absolute bottom-3.5 right-3.5 flex items-center gap-2">
+                    {onToggleWishlist && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onToggleWishlist(product.id);
+                        }}
+                        className="p-2.5 rounded-xl bg-white/95 text-zinc-900 shadow-md hover:bg-rose-50 transition"
+                        title="Save to Wishlist"
+                      >
+                        <Heart
+                          className={`w-4 h-4 ${
+                            wishlistIds.includes(product.id)
+                              ? 'fill-rose-500 text-rose-500'
+                              : ''
+                          }`}
+                        />
+                      </button>
+                    )}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openModal(product);
+                      }}
+                      className="p-2.5 rounded-xl bg-white/95 text-zinc-950 shadow-md group-hover:bg-amber-400 transition"
+                      title="Inspect details"
+                    >
+                      <ArrowUpRight className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
 
                 <div className="p-5 sm:p-6 flex-1 flex flex-col">
@@ -452,22 +617,70 @@ export default function ProductShowcase({ products, onAddToCart, onBuyNow }) {
             className="bg-white rounded-t-3xl sm:rounded-3xl max-w-4xl w-full overflow-hidden max-h-[92dvh] flex flex-col md:grid md:grid-cols-2 border border-zinc-200 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <Interactive360Viewer
-              key={selectedProduct.id}
-              src={selectedProduct.image}
-              alt={selectedProduct.name}
-              className="h-64 sm:h-80 md:h-auto shrink-0"
-            >
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setSelectedProduct(null);
-                }}
-                className="md:hidden absolute top-3 left-3 z-30 p-2 rounded-full bg-white/95 text-zinc-900 shadow"
+            {!showNutritionBack ? (
+              <Interactive360Viewer
+                key={selectedProduct.id}
+                src={selectedProduct.image}
+                alt={selectedProduct.name}
+                className="h-64 sm:h-80 md:h-auto shrink-0"
               >
-                <X className="w-5 h-5" />
-              </button>
-            </Interactive360Viewer>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedProduct(null);
+                  }}
+                  className="md:hidden absolute top-3 left-3 z-30 p-2 rounded-full bg-white/95 text-zinc-900 shadow"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowNutritionBack(true);
+                  }}
+                  className="absolute bottom-3 left-3 z-30 px-3 py-1.5 rounded-xl bg-white/95 text-zinc-950 text-[11px] font-extrabold shadow inline-flex items-center gap-1.5"
+                >
+                  <FileText className="w-3.5 h-3.5 text-amber-600" /> Flip to Nutrition Label
+                </button>
+              </Interactive360Viewer>
+            ) : (
+              <div className="bg-zinc-50 p-6 flex flex-col justify-between border-b md:border-b-0 md:border-r border-zinc-200">
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-amber-700">
+                      FSSAI Supplement Facts
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowNutritionBack(false)}
+                      className="px-3 py-1 rounded-lg bg-zinc-950 text-amber-300 text-[11px] font-extrabold"
+                    >
+                      ← Back to 360° Bottle
+                    </button>
+                  </div>
+                  <div className="border-2 border-zinc-950 rounded-xl p-4 bg-white space-y-2 text-xs">
+                    <div className="border-b-4 border-zinc-950 pb-2">
+                      <p className="text-lg font-extrabold text-zinc-950">Nutrition Facts</p>
+                      <p className="text-[11px] text-zinc-600">{selectedProduct.servings}</p>
+                    </div>
+                    <div className="flex justify-between font-bold border-b border-zinc-200 py-1">
+                      <span>Added Sugar</span>
+                      <span>0g (0% RDA)</span>
+                    </div>
+                    {(selectedProduct.ingredients || []).map((ing, i) => (
+                      <div key={i} className="flex justify-between border-b border-zinc-100 py-1">
+                        <span className="font-semibold text-zinc-900">{ing.name}</span>
+                        <span className="font-extrabold text-zinc-950">{ing.amount}</span>
+                      </div>
+                    ))}
+                    <p className="text-[10px] text-zinc-500 pt-2">
+                      100% Vegetarian • GMP Certified • Third-Party Lab Tested • Zero Synthetic Fillers
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
             <div className="p-5 sm:p-8 flex flex-col overflow-y-auto">
               <div className="flex items-start justify-between gap-4 mb-1.5">
                 <span className="text-xs font-extrabold uppercase tracking-widest text-amber-600">
